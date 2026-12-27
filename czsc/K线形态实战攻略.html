@@ -1,0 +1,3106 @@
+<!DOCTYPE html>
+<html>
+
+ <head>
+
+  <meta charset="utf-8"/>
+<title>K线形态实战攻略</title>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+
+  <link href="css/style.css" rel="stylesheet"/>
+
+  <link rel="icon" href="../articles/photos/favicon.jpg" type="image/jpeg">
+
+  <script src="js/script.js" type="text/javascript">
+
+  </script>
+
+ </head>
+
+<!-- 🔧 固定右侧工具栏 -->
+<style>
+#toolbox {
+  position: fixed;
+  top: 100px;
+  right: 20px;
+  width: 220px;
+  background: #C1E6C6;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.1);
+  font-family: sans-serif;
+  z-index: 9999;
+}
+
+#toolbox h4 {
+  margin-top: 0;
+  font-size: 16px;
+  text-align: center;
+}
+
+#toolbox input {
+  width: 100%;
+  padding: 5px;
+  font-size: 14px;
+  box-sizing: border-box;
+  margin-bottom: 6px;
+  background-color: #C1E6C6;
+  border: 1px solid #bbb;
+  border-radius: 4px;  
+}
+
+#toolbox button {
+  width: 100%;
+  padding: 5px;
+  margin-top: 4px;
+  font-size: 14px;
+  cursor: pointer;
+  background-color: #C1E6C6;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+}
+
+mark {
+  background-color: yellow;
+  font-weight: bold;
+}
+</style>
+
+<div id="toolbox">
+  <h4>🔍 页面工具</h4>
+  <input type="text" id="searchInput" placeholder="输入关键词" onkeydown="handleKey(event)">
+  <button onclick="searchText()">搜索</button>
+  <button onclick="clearHighlights()">清除高亮</button>
+  <hr>
+  <button onclick="setBookmark()">📌 设为阅读位置</button>
+  <button onclick="goToBookmark()">📖 跳转到阅读位置</button>
+</div>
+
+<script>
+function searchText() {
+  clearHighlights();
+  const keyword = document.getElementById("searchInput").value.trim();
+  if (!keyword) return;
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  const nodes = [];
+  while (walker.nextNode()) {
+    nodes.push(walker.currentNode);
+  }
+
+  nodes.forEach(node => {
+    const parent = node.parentNode;
+    if (parent.tagName !== "SCRIPT" && parent.tagName !== "STYLE") {
+      const text = node.nodeValue;
+      if (text && text.toLowerCase().includes(keyword.toLowerCase())) {
+        const span = document.createElement("span");
+        span.innerHTML = text.replace(new RegExp(keyword, 'gi'), match => `<mark>${match}</mark>`);
+        parent.replaceChild(span, node);
+      }
+    }
+  });
+}
+
+function clearHighlights() {
+  document.querySelectorAll("mark").forEach(el => {
+    el.replaceWith(document.createTextNode(el.textContent));
+  });
+}
+
+function setBookmark() {
+  const scrollY = window.scrollY;
+  localStorage.setItem("bookmarkPosition", scrollY);
+  alert("📌 已保存阅读位置");
+}
+
+function goToBookmark() {
+  const y = localStorage.getItem("bookmarkPosition");
+  if (y !== null) {
+    window.scrollTo(0, parseInt(y));
+  } else {
+    alert("⚠️ 尚未设置阅读位置");
+  }
+}
+
+function searchText() {
+  clearHighlights();
+  const keyword = document.getElementById("searchInput").value.trim();
+  if (!keyword) return;
+
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+  const nodes = [];
+  while (walker.nextNode()) {
+    nodes.push(walker.currentNode);
+  }
+
+  let firstMatchElement = null;
+
+  nodes.forEach(node => {
+    const parent = node.parentNode;
+    if (parent.tagName !== "SCRIPT" && parent.tagName !== "STYLE") {
+      const text = node.nodeValue;
+      if (text && text.toLowerCase().includes(keyword.toLowerCase())) {
+        const span = document.createElement("span");
+        span.innerHTML = text.replace(new RegExp(keyword, 'gi'), match => {
+          // 用 mark 标签高亮
+          return `<mark class="search-match">${match}</mark>`;
+        });
+        parent.replaceChild(span, node);
+
+        // 第一次匹配，记录下来滚动用
+        if (!firstMatchElement) {
+          firstMatchElement = span.querySelector("mark");
+        }
+      }
+    }
+  });
+
+  // 滚动到第一个匹配的高亮位置
+  if (firstMatchElement) {
+    firstMatchElement.scrollIntoView({ behavior: "smooth", block: "center" });
+  } else {
+    alert("未找到关键词");
+  }
+}
+
+function clearHighlights() {
+  document.querySelectorAll("mark.search-match").forEach(el => {
+    el.replaceWith(document.createTextNode(el.textContent));
+  });
+}
+
+function setBookmark() {
+  const scrollY = window.scrollY;
+  localStorage.setItem("bookmarkPosition", scrollY);
+  alert("📌 已保存阅读位置");
+}
+
+function goToBookmark() {
+  const y = localStorage.getItem("bookmarkPosition");
+  if (y !== null) {
+    window.scrollTo({ top: parseInt(y), behavior: "smooth" });
+  } else {
+    alert("⚠️ 尚未设置阅读位置");
+  }
+}
+
+function handleKey(event) {
+  if (event.key === "Enter") {
+    searchText();
+  }
+}
+</script>
+
+ <body onload="CheckLocation();">
+
+  <div class="page_wrap">
+
+   <div class="page_header">
+
+    <div class="content">
+
+     <div class="text bold">
+K线形态实战攻略
+     </div>
+
+    </div>
+
+   </div>
+
+   <div class="page_body chat_page">
+
+    <div class="history">
+
+     <div class="message service" id="message-9">
+
+      <div class="body details">
+5 January 2025
+      </div>
+
+     </div>
+
+     <div class="message default clearfix" id="message10011">
+
+      <div class="pull_left userpic_wrap">
+
+
+      </div>
+
+      <div class="body">
+
+
+       <div class="text">
+入门详细教程，技术指标大全，K线形态实战攻略（收藏级）<br>原创 风浪越大越精神<br> 2024年12月07日 19:04 上海<br>前言<br>本文包含85张图表和11600字的深入解析，旨在通过图文结合的方式，全面探讨“K线识别与训练”、“上升形态与下跌形态”以及“技术指标的实战应用”。掌握这些技巧对于提升投资者的看盘效率和短中线交易操作至关重要，它们能够帮助投资者迅速识别市场趋势和模式，从而做出快速反应。这无疑是一次珍贵且超值的学习体验。<br><br>从新手到专家，江湖失传已久（收藏级）。<br><br>通过对金融市场走势技术实战研究，可以对平时操作做出更好的判断。基础、方法与应用，非常全面，希望对您有所帮助。<br><br>K线识别与训练<br><br>              第一节：K线概述<br><br>K线当时是用于计算米市价格的涨跌图示，80年代引入股市，现在已经是最广泛使用的技术分析工具之一。<br><br>K线又名阴阳线或阴阳烛，有开盘价、收盘价、最高价、最低价四个组成部分<br><br>1、从形态分为阳线、阴线、同价线3种。阳线指收盘价高于开盘价的红色K线，按实体大小可分大阳线、中阳线、小阳线；阴线指收盘价低于开盘价，按实体大小可分大阴线、中阴线、小阴线；同价线指收盘价与开盘价一样或接近，可分十字线、T形线，一字线等等。<br><br>2、从时间分为日线、周线、月线、季线、年线。日线又可以分为若干等如5、15、30、60分钟线等。5、15、30、60分钟线为股价超短期走势。日线为股价短期走势。周线、月线、季线、年线为股价中长期走势。<br><br>上影线和阴线实体代表股价的下压力量、下影线和阳线实体代表股价的上升力量。多个K线在一起会形成K线组合，如乌云盖顶，曙光初现等特殊的“K线语言”。<br><br>K线绘制方法
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10012">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_2@05-01-2025_10-45-27.jpg">
+
+         <img class="photo" src="photos/photo_2@05-01-2025_10-45-27.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10013">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+K线形态分类
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10019">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_3@05-01-2025_10-54-31.jpg">
+
+         <img class="photo" src="photos/photo_3@05-01-2025_10-54-31.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10020">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+第二节：K线形态分析<br><br>                           上升形态<br><br>1、早晨十字星，又名希望十字星，出现在下跌途中，由3根K线组成，第一根是阴线，第2根跳空低开收出十字星，最后是跳空高开收出阳线，“一阴二星三阳”，且第三个阳线实体大，深入到第一个阴线实体之内。（下跌大阴好恐怖，跳空十字收底部，随后一根大阳起，你不买入谁买入）
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10021">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_4@05-01-2025_10-56-14.jpg">
+
+         <img class="photo" src="photos/photo_4@05-01-2025_10-56-14.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10022">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+2、早晨之星又名希望之星，出现在下跌途中，由3根K线组成，第一根是大中阴线，第2根跳空低开收出一颗小实体星星，最后是收出大中阳线，第三个阳线实体深入到第一个阴线实体之内。与早晨十字星区别在于早晨之星的第二根K线是小阳线或者是小阴线。含义：是见底信号，比早晨十字星信号弱。早晨之星东方明，带有缺口更见晴，双底买入成本轻，一路凯歌只见赢。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10023">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_5@05-01-2025_10-58-48.jpg">
+
+         <img class="photo" src="photos/photo_5@05-01-2025_10-58-48.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10024">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+3、好友反攻，出现在下跌趋势中，由一阴一阳2根K线组成，先出现一根大阴线，然后跳空低开收了一根大阳线或中阳线。收于前一根K线收盘价同价或之上。含义：见底信号后市看涨，信号比曙光初现弱。好友反攻探底部，肩底呼应更舒服，火炬之星刚起步，不断拉升好羡慕
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10025">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_6@05-01-2025_11-01-15.jpg">
+
+         <img class="photo" src="photos/photo_6@05-01-2025_11-01-15.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10026">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+4、曙光初现，出现在下跌趋势中，由一阴一阳2根K线组成，先出现一根大阴线或者中阴线，然后出现一根大阳线或中阳线。阳线实体深入到阴线实体的二分之一以上。含义：见底信号后市看涨，阳线实体深入阴线实体越多意义越大。曙光初现地平线，抢点筹码防被骗，复合出现双底见，全线杀入是理念。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10027">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_7@05-01-2025_11-02-26.jpg">
+
+         <img class="photo" src="photos/photo_7@05-01-2025_11-02-26.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10028">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+5、旭日东升，出现在下跌趋势中，由一阴一阳2根K线组成，先出现一根大阴线或者中阴线，然后高开高收了一根大阳线或中阳线。收于前一根K线开盘价之上。含义：见底信号后市看涨，信号比曙光初现强，阳线实体越大信号越强。旭日东升放光芒，全仓买入就起航，高抛低吸均线上，短线高手赚一筐。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10029">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_8@05-01-2025_11-04-52.jpg">
+
+         <img class="photo" src="photos/photo_8@05-01-2025_11-04-52.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10030">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+6、倒锤头线，出现在下跌途中，由2根K线组成，可阴可阳，K线实体很小，上影线长度大于或等于实体的2倍，下影线无或少许。含义：见底信号后市看涨，上影线越长上涨信号越强，若同时出现早晨之星更有意义。底部见到倒锤头，上影线长喜心头，符合条件再买入，宜作短线心不愁。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10031">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_9@05-01-2025_11-06-56.jpg">
+
+         <img class="photo" src="photos/photo_9@05-01-2025_11-06-56.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10032">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+7、锤头线，出现在下跌途中，由2根K线组成，可阴可阳，K线实体很小，下影线大于或等于实体的2倍，上影线无或少许。含义：下影线越长上涨概率越大，若再出现早晨之星更有意义。底部见到锤头线，双底呼应叉出现，随后价量拔地起，满仓杀入是理念。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10033">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_10@05-01-2025_11-08-29.jpg">
+
+         <img class="photo" src="photos/photo_10@05-01-2025_11-08-29.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10034">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+8、平底（钳子底），出现在下跌途中，由2根或2根以上K线组成，可阴可阳，最低价在同一水平上。含义：见底信号后市看涨，同一水平上K线越多信号越强。平底出现细观察，试探买入手不麻，复合见底明细查，加仓买入还等啥。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10035">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_11@05-01-2025_11-10-04.jpg">
+
+         <img class="photo" src="photos/photo_11@05-01-2025_11-10-04.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10036">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+9、塔形底：出现在下跌趋势中，先出现一根大阴线或者中阴线，然后出现一连串向上倾斜的小阳线小阴线，最后出现一根大阳线或者中阳线。含义：见底信号后市看涨，关注成交量是否放大。底部塔形底，令人心欢喜，形状似茶杯，装水股价起。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10037">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_12@05-01-2025_11-11-36.jpg">
+
+         <img class="photo" src="photos/photo_12@05-01-2025_11-11-36.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10038">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+10、圆底，出现在下跌途中，由多根小阴小阳的K线组成一个向上的圆弧底，K线多为小实体，可阴可阳，最后出现向上跳空缺口来确认圆底形态成立。<br>含义：见底信号后市看涨，跳空缺口意义重大。下跌途中找圆底，小阴小阳跳空起，一旦跳空能确立，买股坐轿扬红旗。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10039">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_13@05-01-2025_11-12-59.jpg">
+
+         <img class="photo" src="photos/photo_13@05-01-2025_11-12-59.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10040">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+11、低位并排阳线，出现在下跌趋势中，由2根阳线组成，第一根阳线跳空低开收于前一根K线下方留一个缺口，后面一根阳线与第一根阳线并立。含义：见底信号后市看涨。下跌途中又跳空，并排阳线两颗松，此时股价跌不动，拿好股票冲天空。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10041">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_14@05-01-2025_11-14-32.jpg">
+
+         <img class="photo" src="photos/photo_14@05-01-2025_11-14-32.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10042">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+12、低位五连阳：出现在下跌趋势中，连续出现5根或5根以上小实体阳线。含义：见底信号后市看涨。大阴之后五连阳，手中股票欲上涨，若再出现跳空盘，信号确立抢入场。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10043">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_15@05-01-2025_11-16-14.jpg">
+
+         <img class="photo" src="photos/photo_15@05-01-2025_11-16-14.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix" id="message10051">
+
+      <div class="pull_left userpic_wrap">
+
+
+      </div>
+
+      <div class="body">
+
+       
+
+       <div class="text">
+13、连续跳空三阴线，出现在下跌趋势中，连续出现3根向下跳空低开的阴线。含义：见底信号后市看涨，若在股价已经大幅下挫时出现属“疯熊”现象，意义更大。末期下跌三连阴，随时进场捡黄金，复合出现量创新，买入股票头脑清。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix" id="message10053">
+
+      <div class="pull_left userpic_wrap">
+
+
+      </div>
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_16@05-01-2025_12-28-08.jpg">
+
+         <img class="photo" src="photos/photo_16@05-01-2025_12-28-08.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10054">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+14、红三兵，出现在止跌上涨行情的初期，由3根连续出现新高的小阳线组成。（若3根小阳线收于最高或次高点称为3个白色武士，意义更大。）含义：买入信号后市看涨，关注成交量变化。底部红三兵，均线北斗星，随星可入金，涨涨看得清。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10055">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_17@05-01-2025_12-30-09.jpg">
+
+         <img class="photo" src="photos/photo_17@05-01-2025_12-30-09.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10056">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+15、冉冉上升形，在盘整后期出现，由若干个形态为向上倾斜的小实体K线组成（大于8个），小阳线居多，夹着小阴线或十字星。含义：买入信号后市大涨前兆，注意成交量变化。磨磨蹭蹭不上涨，涨涨跌跌多小阳，冉冉上升耐心看，一旦上涨它最长。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10057">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_18@05-01-2025_12-32-12.jpg">
+
+         <img class="photo" src="photos/photo_18@05-01-2025_12-32-12.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10060">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+16、徐缓上升形，一般出现在上涨初期，先出现几根小阳线然后拉出一根中大阳线。含义：买入信号后市看涨。底部出现三小阳，疑是三兵在成长，一旦量增配长阳，心痒手痒快入场。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10061">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_19@05-01-2025_12-35-37.jpg">
+
+         <img class="photo" src="photos/photo_19@05-01-2025_12-35-37.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10062">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+17、稳步上涨形，出现在上涨行情中，多个阳线夹着少量小阴线星向上倾斜状。含义：买入信号后市看涨，阴线后的阳线越大信号越强。底部长阳不慌忙，看它方向朝那方，若是收阴少于阳，晃晃悠悠也上涨。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10063">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_20@05-01-2025_12-36-40.jpg">
+
+         <img class="photo" src="photos/photo_20@05-01-2025_12-36-40.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10064">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+18、上升抵抗形，出现在上涨趋势中，由若干根K线组成，连续跳空高开，即使中间收了阴线，也收于前一根K线收盘价之上。含义：买入信号后市看涨，上涨趋势已明朗，忽然出现大灰狼，其实就是要洗盘，看多后市会上涨。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10065">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_21@05-01-2025_12-38-13.jpg">
+
+         <img class="photo" src="photos/photo_21@05-01-2025_12-38-13.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10066">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+19、弧线形，在上涨初期出现，由若干K线组成呈一向上的抛物线。含义：买入信号后市看涨，一旦确立，上涨周期较长。上涨初期涨不涨，阳多阴少看收盘，抛物线上看方向，进进出出可操盘。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10067">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_22@05-01-2025_12-38-56.jpg">
+
+         <img class="photo" src="photos/photo_22@05-01-2025_12-38-56.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10068">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+20、下探上涨形，在上涨途中突然跳空低开（甚至跌停板开盘）然后一路上涨（甚至涨停板）收出大阳线。含义：买入信号后市看涨一般是庄家在利用消息洗盘，后市会有较大升幅。下探上涨在底盘，跳空低开涨停板，吓出散户恐慌盘，一路上涨没商量。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10069">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_23@05-01-2025_12-40-05.jpg">
+
+         <img class="photo" src="photos/photo_23@05-01-2025_12-40-05.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10070">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+21、上涨2颗星，在上涨初期、中期出现，由一大二小三根K线组成。上涨时先出现一根大阳线或中阳线，然后在这个K线上方出现2根小K线（十字星或阴阳小实体）含义：买入信号后市看涨。底部上涨两颗星，就像启明北斗星，星星虽小亮晶晶，买入股票它看清。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10071">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_24@05-01-2025_12-41-29.jpg">
+
+         <img class="photo" src="photos/photo_24@05-01-2025_12-41-29.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix" id="message10072">
+
+      <div class="pull_left userpic_wrap">
+
+
+      </div>
+
+      <div class="body">
+
+       
+
+
+       <div class="text">
+22、跳空上涨形（鹤鸦缺口），出现在涨势中，由2根一阴一阳的K线组成。先出现一根跳空高开的阳线留下一个缺口，第2天出现一根阴线，但是收于前一根阳线缺口上方附近。含义：继续着涨逢低买入。鹤鸦缺口底部现，跳空缺口是关键，虽有阴线立于前，买入股票不受骗。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10073">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_25@05-01-2025_13-04-43.jpg">
+
+         <img class="photo" src="photos/photo_25@05-01-2025_13-04-43.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10074">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+23、高位并排阳线（升势恋人肩并肩），出现在涨势中，由2根K线组成。先出现一根跳空高开的阳线留下一个缺口，第2天出现一根阳线与之并排，开盘价与第1根K线基本相同。该缺口未补可持续持有。含义：继续看涨。升势恋人肩并肩，涨势缺口上方现，逢低建仓快实践，笑看踏空似神仙。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10075">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_26@05-01-2025_13-06-40.jpg">
+
+         <img class="photo" src="photos/photo_26@05-01-2025_13-06-40.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10076">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+24、跳空下跌三颗星，出现在连续下跌途中，由3根小阴线组成，均与上面一根K线保留着缺口。其后若出现一根大阳线则上涨概率很大。含义：见底信号逢低买入大跌跳空三颗星，个个都是小精灵，若有价量齐上行，柴米油盐齐安定。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10077">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_27@05-01-2025_13-08-05.jpg">
+
+         <img class="photo" src="photos/photo_27@05-01-2025_13-08-05.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10078">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+25、上升三部曲（升势三鸦），出现在上升途中，由大小不等的5根K线组成，先出现一根长上影线的大或中阳线，然后是几根小阴线的回调，但是都没有跌破前面阳线的开盘价，最后又是一根大或中阳线冲破前面阳线的高点。含义：短线看涨。升势三只鸦，蓄势欲小发，短线买入它，赢利就打发。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10079">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_28@05-01-2025_13-12-08.jpg">
+
+         <img class="photo" src="photos/photo_28@05-01-2025_13-12-08.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10080">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+26、多方尖兵，出现在上升途中，由若干根K线组成，先出现一根带有长上影线的大或中阳线，然后是几根小实体K线回调，但是都没有跌破前面阳线的开盘价，最后又是一根大或中阳线收于前面上影线的上方。含义：后市看涨，回调可能是主力在拉升前的试盘。多方尖兵真是凶，插入空方阵营中，一旦股价上影冲，短线杀入别踏空。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10081">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_29@05-01-2025_13-13-53.jpg">
+
+         <img class="photo" src="photos/photo_29@05-01-2025_13-13-53.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10085">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+27、红夹黑，即可出现在上升途中，也可出现在下降途中。由2根大或中阳线夹着一根小阴线组成。含义：在低位上升途中看涨，在下降途中可能反弹。二红夹一黑，多方送春归，再有主力追，买入本不亏。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10086">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_30@05-01-2025_13-16-55.jpg">
+
+         <img class="photo" src="photos/photo_30@05-01-2025_13-16-55.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10087">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+下跌形态<br><br>28、黄昏十字星，出现在涨势高位，由3根K线组成。第一根是阳线，第2根跳空高开收出十字星，最后是跳空低开收出阴线，即“一阳二星三阴”。第3根K线实体深入到第一根K线实体之内。含义：见顶信号后市看跌高位大阳心勿喜，跳空十字要留意，大阴出现跌很急，黄昏十字套无期。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10088">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_31@05-01-2025_13-18-59.jpg">
+
+         <img class="photo" src="photos/photo_31@05-01-2025_13-18-59.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10089">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+29、黄昏之星，出现在上涨途中，由3根K线组成，第一根是大中阳线，第2根跳空高开收出一颗小实体星星，最后是收出大中阴线线，第三个阴线实体深入到第一个阳线实体之内。与黄昏十字星区别在于黄昏之星的第二根K线是小阳线或者是小阴线。含义：是见顶信号比黄昏十字星信号弱。黄昏之星走到头，千万别做死多头，一不小心进门口，为庄抬轿把你留。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10090">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_32@05-01-2025_13-20-59.jpg">
+
+         <img class="photo" src="photos/photo_32@05-01-2025_13-20-59.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10091">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+30、淡友反攻，出现在上涨趋势中，由一阳一阴2根K线组成，先出现一根大阳线，然后跳空高开收了一根大阴线或中阴线。收于前一根K线收盘价相近位置。含义：见顶信号后市看跌，信号比乌云盖顶弱。淡友反攻，适宜作空，成交放大，注定下冲。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10092">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_33@05-01-2025_13-22-54.jpg">
+
+         <img class="photo" src="photos/photo_33@05-01-2025_13-22-54.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10093">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+31、乌云盖顶，出现在上涨趋势中，由一阳一阴2根K线组成，先出现一根大阳线或者中阳线，然后跳空高开收出一根大阴线或中阴线。阴线实体深入到阳线实体的二分之一以下。含义：见顶信号后市看跌，阴线实体深入阳线实体越多意义越大。乌云盖顶狂风吹，乌云密布城欲摧，暴雨倾盆股价坠，K线语言黒又灰。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10094">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_34@05-01-2025_13-24-11.jpg">
+
+         <img class="photo" src="photos/photo_34@05-01-2025_13-24-11.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10095">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+32、倾盆大雨，出现在上涨趋势中，由一阳一阴2根K线组成，先出现一根大或中阳线，然后低开低收了一根大阴线或中阴线。收于前一根K线收盘价以下位置。含义：见顶信号后市看跌，信号比乌云盖顶强，阴线实体越大信号越强。倾盆大雨太毒辣，下跌趋势人人怕，坚守阵地是傻瓜，离场出局是佳话。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10096">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_35@05-01-2025_13-26-02.jpg">
+
+         <img class="photo" src="photos/photo_35@05-01-2025_13-26-02.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10097">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+33、射击之星，出现在上涨趋势中，由2根K线组成，可阴可阳，K线实体很小，上影线大于或等于实体的2倍，下影线无或少许。含义：见顶信号后市看跌，上影线越长下跌概率越大，若再出现黄昏之星更有意义。顶部射击之星，手中筹码快清，股价飞流直下，胆战心惊可怕。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10098">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_36@05-01-2025_13-27-48.jpg">
+
+         <img class="photo" src="photos/photo_36@05-01-2025_13-27-48.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10099">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+34、吊颈线，出现在上涨趋势中，由2根K线组成，可阴可阳，K线实体很小，下影线大于或等于实体的2倍，上影线无或少许。含义：见顶信号后市看跌，下影线越长下跌概率越大，若同时出现黄昏之星更有意义。顶部吊颈线，平常不出现，偶尔一露面，就是绞刑线。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10100">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_37@05-01-2025_13-29-13.jpg">
+
+         <img class="photo" src="photos/photo_37@05-01-2025_13-29-13.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10101">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+35、平顶（钳子顶），出现在上涨趋势中，由2根或2根以上K线组成，可阴可阳，其最高价在同一水平上。含义：见顶信号后市看跌，同一水平上K线越多信号越强。平顶图形气数尽，下跌趋势已逼近，穿乌吊射来助兴，迅速离场我自信。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10102">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_38@05-01-2025_13-30-38.jpg">
+
+         <img class="photo" src="photos/photo_38@05-01-2025_13-30-38.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10103">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+36、塔形顶，出现在上升趋势中，先出现一根大阳线或者中阳线，然后出现几根先上后下的小阳线小阴线，最后出现一根大阴线或者中阴线。<br>含义：见顶信号后市看跌。顶部塔形顶，空方设陷阱，大阴不留情，离场脑清醒。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10104">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_39@05-01-2025_13-32-22.jpg">
+
+         <img class="photo" src="photos/photo_39@05-01-2025_13-32-22.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10105">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+37、圆顶，出现在上涨趋势中，由多根小阴小阳k线组成，K线多小实体，最后出现跳空低开缺口形成一个向下的圆弧项来确认圆顶形态成立。含义：见顶信号后市看跌，跳空缺口意义重大。高位大阳防圆顶，小阴小阳是先行，一旦跳空量欲倾，离场观望钱看紧。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10106">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_40@05-01-2025_13-33-54.jpg">
+
+         <img class="photo" src="photos/photo_40@05-01-2025_13-33-54.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10107">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+38、双飞乌鸦，出现在上升趋势中，由2根一大一小阴线组成，第一根假阴线高开低走，收盘价高于前一根阳K线收盘价，后一根假阴线完全包容了前面的阴线。含义：见顶信号后市看跌。双飞乌鸦空中叫，顶部转势不祥兆，成交放大量不少，下跌信号很可靠。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10108">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_41@05-01-2025_13-35-29.jpg">
+
+         <img class="photo" src="photos/photo_41@05-01-2025_13-35-29.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10109">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+39、三只乌鸦，出现在上涨趋势中，由3根小阴线组成，都是跳高开盘下跌收盘。含义：见顶信号后市看跌。三只乌鸦天上飞，高开低走是厉鬼，股票资金快收回，钞票安全第一位。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10110">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_42@05-01-2025_13-38-00.jpg">
+
+         <img class="photo" src="photos/photo_42@05-01-2025_13-38-00.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix" id="message10111">
+
+      <div class="pull_left userpic_wrap">
+
+
+      </div>
+
+      <div class="body">
+
+       
+
+
+       <div class="text">
+40、高位五连阴，出现在上涨趋势中，一根大阳线后面连续出现5根或5根以上小阴实体线。含义：见顶信号后市看跌。上涨高位五连阴，本是北极黑熊精，颗颗阴线不留情，欲穿大阳急下行。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10112">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_43@05-01-2025_15-49-54.jpg">
+
+         <img class="photo" src="photos/photo_43@05-01-2025_15-49-54.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10113">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+41、下降覆盖形，在上涨行情中出现，由4根K线组成，前面2根K线构成穿头破脚形态，第三根是中阳线或小阳线，但是实体比前面的阴线小，第四根是中阴线或小阴线，其实体深入到前一根阳线实体之中。<br>含义：见顶信号后市看跌，信号比穿头破脚强。下跌覆盖线，头部已出现，转势信号强，千万别久恋。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10114">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_44@05-01-2025_15-52-24.jpg">
+
+         <img class="photo" src="photos/photo_44@05-01-2025_15-52-24.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10115">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+42、低位盘旋形，出现在下跌途中，由多个小阴小阳线组成，先是小阴小阳线的横盘，后来出现一根跳空向下的阴线。含义：卖出信号后市看跌，跳空低开意义重大。低档盘旋藏杀机，麻痹大意坐滑梯，飞流直下三千尺，抱着钱袋直哭泣。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10116">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_45@05-01-2025_15-54-16.jpg">
+
+         <img class="photo" src="photos/photo_45@05-01-2025_15-54-16.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10117">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+43、黑三兵，在上升和下降趋势中均可出现，由三根小阴线（与三只乌鸦全部）组成，收盘价一根比一根低。含义：大幅上升趋势中出现是卖出信号后市看跌；大幅下降趋势中出现是见底信号后市看涨。遇到黑三兵，三颗小阴星，形态似乌鸦，转向要看清，顶部得离场，底部快入金。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10118">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_46@05-01-2025_15-56-20.jpg">
+
+         <img class="photo" src="photos/photo_46@05-01-2025_15-56-20.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10119">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+44、绵绵阴跌形，在盘整后期出现，由若干个形态为向下倾斜小实体K线组成（大于8个），小阴线居多，夹着小阳线或十字星。含义：买出信号后市大跌前兆，注意成交量变化。绵绵阴跌麻痹药，一厢情愿等上翘，趋势向下要看到，头脑清醒防大套。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10120">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_47@05-01-2025_15-57-58.jpg">
+
+         <img class="photo" src="photos/photo_47@05-01-2025_15-57-58.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10121">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+45、徐缓下降形，出现在跌势初期，先是连续几根小阴线，然后出现一根中大阴线。含义：卖出信号后市看跌，阴线越大信号越强。徐缓下降逞英雄，一根大阴跌势凶，高台跳水浪花涌，再不离场钱袋松。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10122">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_48@05-01-2025_15-59-42.jpg">
+
+         <img class="photo" src="photos/photo_48@05-01-2025_15-59-42.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10123">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+46、下跌不止形，在下跌途中出现，众多小阴线夹着少量小阳线，整个形态为向下倾斜。含义：卖出信号后市看跌。下跌不止庄无情，小阴小阳向下倾，若要以后心脑静，反弹逢高股票清。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix" id="message10129">
+
+      <div class="pull_left userpic_wrap">
+
+
+      </div>
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_49@05-01-2025_16-23-06.jpg">
+
+         <img class="photo" src="photos/photo_49@05-01-2025_16-23-06.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10130">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+47、下跌抵抗形，出现在下跌趋势中，由若干根K线组成，阴线多于阳线。连续跳空低开，即使中间收了阳线，也是低开上涨收盘价比前一根K线低。<br>含义：卖出信号后市看跌。下降抵抗形，阴线不见晴，偶尔出阳线，还是往下行。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10131">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_50@05-01-2025_16-25-18.jpg">
+
+         <img class="photo" src="photos/photo_50@05-01-2025_16-25-18.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10132">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+48、高开出逃形，突然跳空高开（甚至以涨停板开盘）然后一路下跌收出一根大阴线（甚至是跌停板收盘）含义：卖出信号后市看跌，是庄家利用消息拉高出逃。下跌趋势防高开，不是庄家良心来，跌停板下要逃快，不然阴线一大排。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10133">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_51@05-01-2025_16-26-43.jpg">
+
+         <img class="photo" src="photos/photo_51@05-01-2025_16-26-43.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10134">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+49、下跌三颗星，在下跌初期、中期出现，由一大三小四根K线组成。下跌时先出现一根大阴线或中阴线，然后在这个K线下方出现三根小K线（十字星或阴阳小实体）含义：卖出信号后市盘跌为主。下跌三颗星，行情要辩清，大阴带三星，下跌令人惊。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10135">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_52@05-01-2025_16-29-40.jpg">
+
+         <img class="photo" src="photos/photo_52@05-01-2025_16-29-40.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10136">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+50、下降三部曲（降势三鹤），出现在下跌途中，由大小不等的5根K线组成，先出现一根大或中阴线，然后是三根小阳线的上升，但都没有冲破第一根阴线的开盘价，最后是一根大或中阴线吞没前面三根小阳线。含义：卖出信号后市看跌。降势三鹤，三阳做客，大阴吃阳，出局快乐。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10137">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_53@05-01-2025_16-31-24.jpg">
+
+         <img class="photo" src="photos/photo_53@05-01-2025_16-31-24.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10138">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+51、空方尖兵，出现在下降趋势中，由若干根K线组成，先出现一根带有长下影线的大或中阴线，然后是三根小实体K线的反弹，但是都没有冲破前面阴线的开盘价，最后又是一根大或中阴线收于前面下影线的下方。含义：卖出信号后市看跌，是庄家做空前的的试盘。空方尖兵真是凶，下影试探求反攻，小阴小阳假上沖，大阴破影要清空。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10139">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_54@05-01-2025_16-33-11.jpg">
+
+         <img class="photo" src="photos/photo_54@05-01-2025_16-33-11.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10140">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+52、倒三阳，出现在下跌初期，由三根阳线组成。每日都低开高走，第一根K线以跌势收盘，后二根K线收盘价低于或接近前一天的阳线开盘价。因此虽然是三根阳线其实是类似于三根下跌的阴线。含义：卖出信号后市看跌，是庄家出货，快逃。顶部假三阳，庄家在离场，施放烟雾弹，切记把它防。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10141">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_55@05-01-2025_16-34-57.jpg">
+
+         <img class="photo" src="photos/photo_55@05-01-2025_16-34-57.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix" id="message10159">
+
+      <div class="pull_left userpic_wrap">
+
+ 
+
+      </div>
+
+      <div class="body">
+
+       
+
+
+
+       <div class="text">
+53、连续跳空三连阳，出现在上涨行情中，连续出现三根跳空高开的阳线。含义：滞涨信号后市看淡。连续跳空三连阳，若在高位必须防，先把背离仔细看，高位放量就离场。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10160">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_56@05-01-2025_17-52-47.jpg">
+
+         <img class="photo" src="photos/photo_56@05-01-2025_17-52-47.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10161">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+54、上升受阻，出现在上涨途中，由三根阳K线组成，其实体逐渐缩小，最后一根阳线的上影线很长。<br>含义：滞涨信号后市看淡。上升受阻在高岗，阳线实体减肥忙，若再出现上影长，滞涨信号后市淡。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10162">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_57@05-01-2025_17-55-03.jpg">
+
+         <img class="photo" src="photos/photo_57@05-01-2025_17-55-03.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10163">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+55、上升停顿：出现在上涨途中，由三根阳K线组成，先出现二根大或中阳线，第三根阳线实体缩的很小。含义：滞涨信号后市看淡。上升停顿高岗上，做多动能在下降，阳线实体缩成团，不可追涨应改行。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10164">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_58@05-01-2025_17-56-05.jpg">
+
+         <img class="photo" src="photos/photo_58@05-01-2025_17-56-05.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10165">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+56、阳线跛脚形，出现在上涨途中，由三根以上阳K线组成，先出现一根大或中阳线，后二根阳线都是低开，且最后一根阳线收盘价比前一根阳线收盘价低。含义：滞涨信号后市看淡。升势阳线跛脚形，低开高走却下行，提示上升动力尽，减仓持币看行情。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10166">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_59@05-01-2025_17-57-21.jpg">
+
+         <img class="photo" src="photos/photo_59@05-01-2025_17-57-21.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10167">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+57、两黑夹一红，上涨下跌都可出现，由二根较长的阴线夹着一根较短的阳线组成。含义：在涨势中出现是见顶信号，跌势中出现继续看跌。两黑夹一红，多方变黑熊，阳线是陷阱，离场志不贫。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10168">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_60@05-01-2025_17-59-01.jpg">
+
+         <img class="photo" src="photos/photo_60@05-01-2025_17-59-01.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10169">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+58、上档盘旋形，出现在上涨途中，由若干根或十几根K线组成，在上涨时拉出一根大阳线以后出现小K线的横盘走势。含义：盘整5-14天就结束有望上涨，若超过14天看跌。上档盘旋藏杀机，时间过长会走低，半月整理不见长，走为上策跑第一。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10170">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_61@05-01-2025_18-00-37.jpg">
+
+         <img class="photo" src="photos/photo_61@05-01-2025_18-00-37.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10171">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+59、下跌三连阴，出现在跌势中，由三根中或大阴线组成，以最低或次低价收盘，最后一根往往是大阴线。（三只乌鸦都是高开低走的区别）含义：下跌初期出现看跌，加速下跌以后出现是见底信号。下跌三连阴，空方和它亲，形似三乌鸦，大跌箭穿心。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10172">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_62@05-01-2025_18-02-03.jpg">
+
+         <img class="photo" src="photos/photo_62@05-01-2025_18-02-03.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10173">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+60、大阳线，可出现在任何情况下，阳线实体较长，可略带上下影线。含义：上涨初、中期出现大阳线看涨；高位大阳线是见顶信号；连续下跌以后出现大阳线是见底信号；阳线实体越长信号越强。高位放量大阳线，清仓持币防受骗，大跌喜见阳线长，买入股票手不软，横盘忽见拉长阳，逢低建仓不慌忙。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10174">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_63@05-01-2025_18-03-49.jpg">
+
+         <img class="photo" src="photos/photo_63@05-01-2025_18-03-49.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10175">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+61、大阴线，可出现在任何情况下，阴线实体较长，可略带上下影线。含义：下跌初中期出现大阴线看跌；高位大阴线是见顶信号；连续下跌以后出现大阴线有诱空可能。阴线实体越长信号越强。高位放量大阴线，见顶卖出股票钱，横盘出现阴线长，提示下跌路漫长，大跌再现大阴线，主力诱空不受骗。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10176">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_64@05-01-2025_18-05-15.jpg">
+
+         <img class="photo" src="photos/photo_64@05-01-2025_18-05-15.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10177">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+62、小阳线，在盘整行情中出现较多，上涨和下跌时均可出现。K线实体较小，可略带上下影线。得结合其它K线分析。含义：行情不明确，多方略胜。涨跌都有小阳线，买卖不能被它牵，高低位置细分辨，结合图形才赚钱。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10178">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_65@05-01-2025_18-07-01.jpg">
+
+         <img class="photo" src="photos/photo_65@05-01-2025_18-07-01.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10181">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+63、小阴线，在盘整行情中出现较多，上涨和下跌时均可出现。K线实体较小，可略带上下影线。得结合其它K线分析。含义：行情不明确，空方略胜。涨跌都有小阴线，买卖不能被它牵，高低位置细分辨，结合图形才赚钱。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10183">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_66@05-01-2025_18-10-53.jpg">
+
+         <img class="photo" src="photos/photo_66@05-01-2025_18-10-53.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10184">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+64、十字星，在上涨和下跌时均可出现，开盘价和收盘价相同成“一”字，略带上下影线。含义：在上涨末端出现是见顶信号；下跌末端出现是见底信号；上涨途中出现看涨；下跌途中出现看跌。得结合其它K线分析。上涨高位十字星，卖出股票帐先清，大跌低位十字星，做空无力轻入金，横盘途中十字星，冷静观望练股经。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10185">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_67@05-01-2025_18-11-42.jpg">
+
+         <img class="photo" src="photos/photo_67@05-01-2025_18-11-42.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10186">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+65、长十字星，在上涨和下跌时均可出现，开盘价和收盘价相同成“一”字，最高价与最低价拉得很大，上下影线很长。含义：在上涨末端出现是见顶信号；下跌末端出现是见底信号；上涨途中出现看涨；下跌途中出现看跌。是逃顶与抄底的主要指标，可信度很强。顶部十字长，空方在转强，激战高岗上，离场不站岗。底部十字长；典型组合强，一旦东风扬，随风就起航。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10187">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_68@05-01-2025_18-13-16.jpg">
+
+         <img class="photo" src="photos/photo_68@05-01-2025_18-13-16.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10188">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+66、螺旋桨，在上涨和下跌时均可出现，开盘价和收盘价相近，K线实体很小，可阳可阴，最高价与最低价有较大距离故上下影线很长。含义：在涨势中出现看跌；跌势中出现继续看跌；加速下跌途中出现有见底可能。转势信号比十字星强。顶部螺旋桨，高空轰隆响，随风飘落去，落地把你绑。底部螺旋桨，等待风吹响，风是成交量，盈利把你奖。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10189">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_69@05-01-2025_18-14-55.jpg">
+
+         <img class="photo" src="photos/photo_69@05-01-2025_18-14-55.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10190">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+67、一字线，在上涨和下跌时均可出现，开盘价、收盘价、最高价、最低价几乎相同成“一”字。含义：在上涨趋势出现是买入信号，下跌趋势出现是卖出信号。上涨途中出现一字线是涨停板，说明多方强势；下跌途中出现一字线是跌停板，说明空方强势。上涨一字多方强，择机买入很理想，下跌一字好恐怖，早卖股票早幸福。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10191">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_70@05-01-2025_18-16-29.jpg">
+
+         <img class="photo" src="photos/photo_70@05-01-2025_18-16-29.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10192">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+68、T字线（蜻蜓线），在上涨和下跌时均可出现，开盘价、收盘价、最高价、几乎相同粘成“一”字。但是最低价与之较远，成为一条长下影线，构成“T”字形态，上影线无或少许。含义：在上涨趋势末端出现是卖出信号，下跌趋势末端出现是买入信号。上涨途中出现看涨；下跌途中出现看跌。下影线越长越可靠。T字线要记住，窜天猴到顶部，诱多计在此处，抛筹码不计数。底部见到T字线，庄家振荡把人骗，多种复合可掏钱，顶上股价就长脸
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10193">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_71@05-01-2025_18-17-42.jpg">
+
+         <img class="photo" src="photos/photo_71@05-01-2025_18-17-42.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10194">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+69、倒T字线，在上涨和下跌时均可出现，开盘价、收盘价、最低价几乎相同粘成“一”字。但是最高价与之较远，成为一条长上影线，构成倒“T”字形态。含义：上涨趋势末端出现是卖出信号（叫转折线），下跌趋势末端出现是买入信号。上涨途中出现看涨；下跌途中出现看跌。上影线越长越可靠。<br><br>倒T字线到底部，上影线长高八度<br>前有下跌二连阴，再遇大阳快买入<br><br>下跌转折线，图形是宝剑<br>顶部它出现，跌势很快见
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10195">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_72@05-01-2025_18-19-36.jpg">
+
+         <img class="photo" src="photos/photo_72@05-01-2025_18-19-36.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10196">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+70、搓揉线，多数出现在涨势中，由一正一反二根T字线组成。含义：在上涨趋势出现看涨，在上涨末端出现是见顶信号。大小区别。顶部搓揉线，股价上下变，上下影线长，离场我明辨。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10197">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_73@05-01-2025_18-21-56.jpg">
+
+         <img class="photo" src="photos/photo_73@05-01-2025_18-21-56.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10198">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+71、尽头线，在上涨和下跌时均可出现，由二根一大一小的K线组成。出现在涨势中，第一根K线为有一根上下影线的大阳线或中阳线，第二根为十字星或阴阳小实体，依附在前面K线的上影线之内。出现在跌势中的形态与之相反。含义：上涨途中出现是见顶信号；下跌途中出现是见底信号。第二根K线越小意义越大。涨势尽头线，长阳小 K线，上升已搁浅，下跌把你陷。底部见到尽头线，典型组合图形现，冲锋陷阵挥宝剑，庄家怎能把我骗。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10199">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_74@05-01-2025_18-23-19.jpg">
+
+         <img class="photo" src="photos/photo_74@05-01-2025_18-23-19.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10201">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+72、穿头破脚，在上涨和下跌时均可出现，由二根大小不等阴阳相反的K线组成。第二根K线完全包容前面K线实体。在上涨趋势中第一根为阳线，第二根为阴线；下跌趋势中第一根为阴线，第二根为阳线。上下影线都去除。含义：在上涨途中出现是卖出信号；下跌途中出现是买入信号。二根K线悬殊越大信号越强。<br><br>顶部穿头破脚，卖出股票快跑<br>如果视而不见，套你没完没了<br><br>底部穿头破脚，买入机会明了<br>随后跳空高开，张开大口吃饱
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10202">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_75@05-01-2025_18-32-10.jpg">
+
+         <img class="photo" src="photos/photo_75@05-01-2025_18-32-10.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10203">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+73、身怀六甲，在上涨和下跌时均可出现，由二根一大一小的K线组成。第一根K线实体必须完全包容第二根K线实体，第二根为阴阳小实体或十字星（十字胎）。含义：在上涨途中出现是见顶信号；下跌途中出现是见底信号。第二根K线为十字星意义更大。<br>顶部身怀六甲，涨跌细辨明察<br>复合见顶不假，快跑不要发傻<br><br>底部身怀六甲，细辨信号真假<br>出现价量增加，大胆抢入筹码
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10204">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_76@05-01-2025_18-41-30.jpg">
+
+         <img class="photo" src="photos/photo_76@05-01-2025_18-41-30.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10205">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+74、镊子线，在上涨和下跌时均可出现，由三根二大一小的K线组成，三根K线的最高价几乎在同一水平上。含义：在上涨途中出现是见顶信号；下跌途中出现是见底信号。顶部见到镊子线，风风火火钱变现，底部见到镊子线，逢低建仓是关键。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10206">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_77@05-01-2025_18-43-15.jpg">
+
+         <img class="photo" src="photos/photo_77@05-01-2025_18-43-15.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10207">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+75、加速形，在上涨和下跌时均可出现。上涨时表现为先慢慢爬升，然后上升速度越来越快，接着连续拉出中或大阳线；下跌时表现为先缓慢下降，然后下降速度越来越快，接着连续拉出中或大阴线。含义：上涨时出现为见顶信号，下跌时出现为底部号。涨跌都有加速形，分清位置看图形，低买高卖最要紧，不贪不惧保清醒。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10208">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_78@05-01-2025_18-52-39.jpg">
+
+         <img class="photo" src="photos/photo_78@05-01-2025_18-52-39.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10209">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+第三节：技术指标的运用<br><br>技术分析入门，掌握MACD、KDJ与BOLL指标<br><br>在股市投资中，技术分析是投资者预测市场走势、制定交易策略的重要手段。MACD、KDJ与BOLL作为三大经典技术指标，各自承载着不同的市场洞察功能，为投资者提供了丰富的决策依据。本文将详细解析这三个指标的基本概念、使用方法及实战技巧，帮助初学者快速上手。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10210">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_79@05-01-2025_18-54-12.jpg">
+
+         <img class="photo" src="photos/photo_79@05-01-2025_18-54-12.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10211">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+一、MACD指标：趋势追踪的利器<br><br>MACD（异同移动平均线）是通过计算短期（通常为12日）与长期（通常为26日）指数移动平均线之间的差值（DIF），再对DIF进行平滑处理（通常为9日EMA）得到的指标。MACD指标由DIF线、DEA线（DIF的平滑值）以及两者之间的柱状图（MACD柱）组成。<br><br>1、MACD柱：正值表示多头力量强，负值表示空头力量强。<br><br>2、金叉与死叉：DIF线上穿DEA线形成金叉，为买入信号；DIF线下穿DEA线形成死叉，为卖出信号。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10212">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_80@05-01-2025_18-56-37.jpg">
+
+         <img class="photo" src="photos/photo_80@05-01-2025_18-56-37.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10213">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_81@05-01-2025_18-56-37.jpg">
+
+         <img class="photo" src="photos/photo_81@05-01-2025_18-56-37.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10214">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+3、背离：股价创新高而MACD未能同步创新高，为顶背离，预示下跌；股价创新低而MACD未能同步创新低，为底背离，预示上涨。<br><br>实战技巧：结合成交量、股价位置及市场大势，MACD的背离信号尤为可靠，是捕捉转折点的重要工具。<br><br>二、KDJ指标：市场情绪的风向标<br><br>KDJ指标（随机指标）由K线、D线和J线三条曲线组成，通过计算特定周期内最高价、最低价、收盘价之间的关系，反映股价的波动速度和变化方向。<br><br>1、K值与D值：K值反应快速，D值较为平稳，两者结合使用，可以平滑市场噪音。<br><br>2、超买超卖：KDJ值高于80为超买区域，低于20为超卖区域，但需注意极端市场下的钝化现象。<br><br>3、金叉与死叉：K线上穿D线形成金叉，为买入信号；K线下穿D线形成死叉，为卖出信号。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10215">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_82@05-01-2025_18-59-09.jpg">
+
+         <img class="photo" src="photos/photo_82@05-01-2025_18-59-09.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10216">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+4、实战技巧：KDJ适用于短期交易，尤其适合在震荡市中捕捉买卖点。结合其他技术指标如MACD、成交量等进行综合分析，可提高准确率。<br><br>三、BOLL指标：价格通道的守护者<br><br>BOLL指标（布林带）由三条线组成：上轨、中轨（即股价的移动平均线）和下轨。这三条线分别基于股价的标准差计算得出，用于衡量股价的波动范围。<br><br>1、支撑与压力：股价触及上轨时为卖出信号，触及下轨时为买入信号，但需注意突破后的确认。<br><br>2、开口与收缩：布林带开口扩大，表示市场波动性增加；开口缩小，表示市场趋于平静。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10217">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_83@05-01-2025_19-10-28.jpg">
+
+         <img class="photo" src="photos/photo_83@05-01-2025_19-10-28.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10218">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+3、中轨方向：中轨向上，表明趋势向上；中轨向下，表明趋势向下。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10219">
+
+      <div class="body">
+
+       
+
+       <div class="media_wrap clearfix">
+
+        <a class="photo_wrap clearfix pull_left" href="photos/photo_84@05-01-2025_19-18-07.jpg">
+
+         <img class="photo" src="photos/photo_84@05-01-2025_19-18-07.jpg"/>
+
+        </a>
+
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10220">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+实战技巧：布林带适用于判断股价的短期波动区间，结合成交量、市场情绪等因素，能有效识别趋势的延续与反转。<br><br>综合运用策略<br><br>1、趋势确认：首先使用MACD判断市场的主要趋势，确定长期方向。<br><br>2、买卖点选择：在MACD确认趋势的基础上，利用KDJ寻找短期买卖点，特别是在MACD与KDJ出现共振信号时。<br><br>3、风险控制：结合布林带设置止损止盈点，当股价触及上轨或下轨时，根据市场情况及时调整仓位。<br><br>MACD、KDJ、BOLL作为三大经典技术指标，各自具有独特的市场洞察能力。投资者应深入理解每个指标的原理，结合市场实际情况灵活运用，逐步形成自己的交易体系。记住，技术分析并非万能，市场永远充满变数，保持学习的态度，不断总结经验，才能在市场中稳健前行。<br><br>今天的课程内容已经全部讲解完毕。这些知识点在平日的看盘实战应用中非常实用，希望大家能够熟练掌握。江湖失传已久，为了方便复习，建议大家收藏。
+       </div>
+
+      </div>
+
+     </div>
+
+     <div class="message default clearfix joined" id="message10221">
+
+      <div class="body">
+
+       
+
+       <div class="text">
+在金融市场，只有坚持学习，才能掌握正确方法，尤其是在市场低迷时期，能够让人保持专注，冷静和理性。经过一段时间的努力，你会发现自己与那些不学习的人之间会存在明显的差异，这种差异在未来将逐渐显现出来。
+       </div>
+
+      </div>
+
+     </div>
+
+    </div>
+
+   </div>
+
+  </div>
+
+ </body>
+
+</html>
