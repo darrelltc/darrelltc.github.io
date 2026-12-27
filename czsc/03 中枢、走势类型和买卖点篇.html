@@ -1712,7 +1712,7 @@ function handleKey(event) {
 
   var pageId = location.pathname.replace(/\W+/g, '_');
 
-  fetch('https://vvc.ctien.de5.net/count?page=' + pageId)
+  fetch('https://vc.ctien.de5.net/count?page=' + pageId)
     .then(r => r.json())
     .then(d => {
       el.textContent = d.count;
